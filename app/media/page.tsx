@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Header } from "@/lib/components/Header.component";
+import { VideoCard } from "@/lib/components/VideoCard.component";
+import { getLatestVideos, YOUTUBE_CHANNEL_URL } from "@/lib/youtube";
 import { ArrowLeft, Play, Mic, FileText, Youtube, Podcast } from "lucide-react";
 
 const videos = [
@@ -44,7 +46,9 @@ const podcasts = [
   },
 ];
 
-export default function MediaPage() {
+export default async function MediaPage() {
+  const latestVideos = await getLatestVideos();
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -78,7 +82,9 @@ export default function MediaPage() {
             </div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-              {videos.map((video) => (
+              {latestVideos.length > 0
+                ? latestVideos.map((video) => <VideoCard key={video.id} video={video} />)
+                : videos.map((video) => (
                 <div
                   key={video.id}
                   className="bg-background border border-border rounded-lg overflow-hidden hover:border-accent transition-colors group"
@@ -156,7 +162,9 @@ export default function MediaPage() {
               Never miss a new video. Subscribe and join our growing community of believers.
             </p>
             <a
-              href="#"
+              href={YOUTUBE_CHANNEL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-foreground font-semibold rounded hover:bg-accent/90 transition-colors"
             >
               <Youtube className="h-5 w-5" />
